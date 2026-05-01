@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eagle-intranet-postgres
+    environment:
+      POSTGRES_USER: eagle
+      POSTGRES_PASSWORD: eagle
+      POSTGRES_DB: eagle_intranet
+    ports:
+      - "5432:5432"
+    volumes:
+      - eagle-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eagle -d eagle_intranet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    container_name: eagle-intranet-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: eagleminio
+      MINIO_ROOT_PASSWORD: eagleminio123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - eagle-minio:/data
+
+volumes:
+  eagle-postgres:
+  eagle-minio:
